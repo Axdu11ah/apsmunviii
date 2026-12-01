@@ -609,51 +609,38 @@
         `;
       }
 
-      function renderDropdown() {
-        const q = searchNameInput.value.trim().toLowerCase();
-        clearSearchBtn.classList.toggle('hidden', q.length === 0);
+      function findExactPersonByName(query) {
+        const normalizedQuery = String(query || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!normalizedQuery) return null;
 
-        if (!q) {
-          dropdownList.classList.add('hidden');
-          dropdownList.innerHTML = '';
-          return;
-        }
-
-        const matches = roster.filter((p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.department && p.department.toLowerCase().includes(q)) ||
-          (p.rank && p.rank.toLowerCase().includes(q)) ||
-          (p.detail && p.detail.toLowerCase().includes(q))
+        return (
+          roster.find(
+            (person) =>
+              String(person.name || '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, ' ') === normalizedQuery
+          ) || null
         );
-
-        if (matches.length === 0) {
-          dropdownList.innerHTML = `
-            <div class="px-4 py-3 text-xs text-zinc-500">No match</div>
-          `;
-          dropdownList.classList.remove('hidden');
-          return;
-        }
-
-        dropdownList.innerHTML = matches.map((person) => {
-          const preview = person.role === 'Directorate Council'
-            ? `${person.rank || 'Director'} · ${person.department || 'Media'}`
-            : person.role;
-
-          return `
-            <button
-              type="button"
-              data-person-id="${escapeHtml(person.id)}"
-              class="w-full px-4 py-2.5 text-left hover:bg-white/[0.06] flex items-center justify-between gap-3 transition cursor-pointer"
-            >
-              <span class="text-sm font-medium text-white truncate">${escapeHtml(person.name)}</span>
-              <span class="text-xs text-zinc-400 shrink-0">${escapeHtml(preview)}</span>
-            </button>
-          `;
-        }).join('');
-
-        dropdownList.classList.remove('hidden');
       }
 
+      function renderDropdown() {
+        const q = searchNameInput.value.trim();
+        clearSearchBtn.classList.toggle('hidden', q.length === 0);
+
+        dropdownList.classList.add('hidden');
+        dropdownList.innerHTML = '';
+
+        if (!q) {
+          selectedPerson = null;
+          renderResultCard(null);
+          return;
+        }
+
+        const exactMatch = findExactPersonByName(q);
+        selectedPerson = exactMatch;
+        renderResultCard(exactMatch);
+      }
       function selectPerson(person) {
         selectedPerson = person;
         searchNameInput.value = person.name;
@@ -676,20 +663,23 @@
         }
       });
 
-      searchNameInput.addEventListener('keydown', (e) => {
+     searchNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-          const q = searchNameInput.value.trim().toLowerCase();
+          e.preventDefault();
+          const q = searchNameInput.value.trim();
           if (!q) return;
-          const firstMatch = roster.find((p) => p.name.toLowerCase().includes(q));
-          if (firstMatch) {
-            e.preventDefault();
-            selectPerson(firstMatch);
+
+          const exactMatch = findExactPersonByName(q);
+          if (exactMatch) {
+            selectPerson(exactMatch);
+          } else {
+            selectedPerson = null;
+            renderResultCard(null);
           }
         } else if (e.key === 'Escape') {
           dropdownList.classList.add('hidden');
         }
       });
-
       clearSearchBtn.addEventListener('click', () => {
         searchNameInput.value = '';
         selectedPerson = null;
