@@ -1,8 +1,9 @@
-const CACHE_NAME = 'apsmunviii-v1';
+const CACHE_NAME = 'apsmunviii-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './roster.json'
+  './roster.json',
+  './logo.png.jpeg'
 ];
 
 self.addEventListener('install', (event) => {
