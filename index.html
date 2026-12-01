@@ -34,11 +34,23 @@
 
     /* Subtle dark ambient backdrop */
     .ambient-bg {
-      background:
-        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.045), transparent 48%),
-        #07090e;
+      background-color: #05070a;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(139, 0, 0, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 88% 88%, rgba(22, 101, 52, 0.26) 0%, transparent 50%),
+        radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.12) 0%, transparent 65%);
+      background-attachment: fixed;
     }
 
+    .glass-panel {
+      background: rgba(10, 15, 26, 0.55);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow:
+        0 14px 40px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
     /* Goldenish liquid glass for Executive Council */
     .glass-gold {
       position: relative;
