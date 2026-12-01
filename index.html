@@ -383,8 +383,7 @@
       <div class="border-t border-white/10 pt-3 space-y-2 max-h-56 overflow-y-auto" id="rosterListContainer"></div>
     </div>
   </div>
-
-  <script>
+<script>
     (function () {
       const STORAGE_KEY = 'minimal_mun_roster_v1';
       const DIRECTORATE_RANKS = ['Director', 'Asst Director', 'Staff'];
@@ -395,72 +394,6 @@
         'Finance and Registrations',
         'Media',
         'Marketing'
-      ];
-
-      const STARTER_ROSTER = [
-        {
-          id: '1',
-          name: 'Nibras Daud',
-          role: 'Executive Council',
-          detail: 'President',
-          rank: '',
-          department: '',
-          qr: 'QR-EC-01'
-        },
-        {
-          id: '2',
-          name: 'Ayesha Siddiqa',
-          role: 'Executive Council',
-          detail: 'Executive Officer',
-          rank: '',
-          department: '',
-          qr: 'QR-EC-02'
-        },
-        {
-          id: '3',
-          name: 'Abdullah Aurangzeb',
-          role: 'Directorate Council',
-          detail: 'Director of Media',
-          rank: 'Director',
-          department: 'Media',
-          qr: 'QR-DC-03'
-        },
-        {
-          id: '4',
-          name: 'Daniyal Qureshi',
-          role: 'Directorate Council',
-          detail: 'Asst Director',
-          rank: 'Asst Director',
-          department: 'Security',
-          qr: 'QR-DC-04'
-        },
-        {
-          id: '5',
-          name: 'Hira Mansoor',
-          role: 'Directorate Council',
-          detail: 'Registration Lead',
-          rank: 'Staff',
-          department: 'Finance and Registrations',
-          qr: 'QR-DC-05'
-        },
-        {
-          id: '6',
-          name: 'Amira Hassan',
-          role: 'Delegate',
-          detail: 'UNSC',
-          rank: '',
-          department: '',
-          qr: 'QR-DL-06'
-        },
-        {
-          id: '7',
-          name: 'Lucas Lindqvist',
-          role: 'Delegate',
-          detail: 'DISEC',
-          rank: '',
-          department: '',
-          qr: 'QR-DL-07'
-        }
       ];
 
       let roster = [];
@@ -510,15 +443,16 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Normalize and migrate records so older entries without rank/department still work seamlessly
       function normalizePerson(raw, index = 0) {
         const role = ['Executive Council', 'Directorate Council', 'Delegate'].includes(raw?.role)
           ? raw.role
           : 'Delegate';
-        const detail = String(raw?.detail || '').trim();
+        const detail = String(
+          raw?.detail || raw?.post || raw?.committee || ''
+        ).trim();
 
         let rank = String(raw?.rank || '').trim();
-        let department = String(raw?.department || '').trim();
+        let department = String(raw?.department || raw?.strand || '').trim();
 
         if (role === 'Directorate Council') {
           if (!DIRECTORATE_RANKS.includes(rank)) {
@@ -533,12 +467,13 @@
           }
 
           if (!DIRECTORATE_DEPARTMENTS.includes(department)) {
-            const lowerDetail = detail.toLowerCase();
+            const combinedText = `${department} ${detail}`.toLowerCase();
             const matchedDept = DIRECTORATE_DEPARTMENTS.find((dept) =>
-              lowerDetail.includes(dept.toLowerCase()) ||
-              (dept === 'Finance and Registrations' && (lowerDetail.includes('finance') || lowerDetail.includes('registration')))
+              combinedText.includes(dept.toLowerCase()) ||
+              (dept === 'Finance and Registrations' &&
+                (combinedText.includes('finance') || combinedText.includes('registration')))
             );
-            department = matchedDept || 'Media';
+            department = matchedDept || (raw?.strand ? String(raw.strand).trim() : 'Media');
           }
         } else {
           rank = '';
@@ -546,7 +481,7 @@
         }
 
         return {
-          id: String(raw?.id || `${Date.now()}-${index}`),
+          id: String(raw?.id || `roster-${index + 1}`),
           name: String(raw?.name || '').trim(),
           role,
           detail: detail || (role === 'Directorate Council' ? rank : ''),
@@ -566,29 +501,48 @@
         return `${rankPart} · ${deptPart}${postPart}`;
       }
 
-      function loadRoster() {
+      function saveRoster(dataToSave = roster) {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              const migrated = parsed
-                .map((item, idx) => normalizePerson(item, idx))
-                .filter((item) => item.name);
-              if (migrated.length > 0) return migrated;
-            }
-          }
-        } catch (e) {
-          // Fallback to starter roster
-        }
-        return STARTER_ROSTER.map((item, idx) => normalizePerson(item, idx));
-      }
-
-      function saveRoster() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
         } catch (e) {
           // Ignore storage quota errors
+        }
+      }
+
+      async function loadRoster() {
+        try {
+          const response = await fetch(`./roster.json?t=${Date.now()}`, {
+            cache: 'no-store'
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const parsed = await response.json();
+          if (!Array.isArray(parsed)) {
+            throw new Error('roster.json must contain a JSON array');
+          }
+          const normalized = parsed
+            .map((item, idx) => normalizePerson(item, idx))
+            .filter((item) => item.name);
+
+          // Always sync localStorage with the latest roster.json so stale entries never linger
+          saveRoster(normalized);
+          return normalized;
+        } catch (e) {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed)) {
+                return parsed
+                  .map((item, idx) => normalizePerson(item, idx))
+                  .filter((item) => item.name);
+              }
+            }
+          } catch (_) {
+            // Ignore storage errors
+          }
+          return [];
         }
       }
 
@@ -612,7 +566,6 @@
         }
       }
 
-      // Render single minimal result card
       function renderResultCard(person) {
         if (!person) {
           resultArea.innerHTML = '';
@@ -660,7 +613,6 @@
         `;
       }
 
-      // Render instant dropdown matches
       function renderDropdown() {
         const q = searchNameInput.value.trim().toLowerCase();
         clearSearchBtn.classList.toggle('hidden', q.length === 0);
@@ -714,7 +666,6 @@
         renderResultCard(person);
       }
 
-      // Search input events
       searchNameInput.addEventListener('input', () => {
         if (!searchNameInput.value.trim()) {
           selectedPerson = null;
@@ -765,7 +716,6 @@
         }
       });
 
-      // QR Scanner logic (BarcodeDetector + clean manual/sample fallback)
       function matchByQr(rawValue) {
         const cleaned = String(rawValue || '').trim().toLowerCase();
         if (!cleaned) return false;
@@ -886,7 +836,6 @@
         matchByQr(btn.dataset.sampleQr);
       });
 
-      // Roster Editor logic
       function resetRosterForm() {
         recordIdInput.value = '';
         nameField.value = '';
@@ -1025,9 +974,17 @@
         }
       });
 
-      // Init
-      roster = loadRoster();
+      // Init: always load directly from roster.json
       syncDetailLabel();
+      loadRoster().then((loaded) => {
+        roster = loaded;
+        if (!editorModal.classList.contains('hidden')) {
+          renderRosterList();
+        }
+        if (searchNameInput.value.trim()) {
+          renderDropdown();
+        }
+      });
     })();
   </script>
 </body>
