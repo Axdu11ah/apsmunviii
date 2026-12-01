@@ -6,7 +6,79 @@
     "committee": ""
   },
   {
-    "name": "Zammar",
+    "name": "Ahmad Chaudhary",
+    "role": "Executive Council",
+    "post": "Vice Principle",
+    "committee": ""
+  },
+  {
+    "name": "Mahnoor Butt",
+    "role": "Executive Council",
+    "post": "Vice President",
+    "committee": ""
+  },
+  {
+    "name": "Abdullah Saeed",
+    "role": "Executive Council",
+    "post": "Chief Advisor",
+    "committee": ""
+  },
+  {
+    "name": "Meerab Fatima",
+    "role": "Executive Council",
+    "post": "Secretary General",
+    "committee": ""
+  },
+  {
+    "name": "Usman Kareem",
+    "role": "Executive Council",
+    "post": "Under-Secretary-General",
+    "committee": ""
+  },
+  {
+    "name": "Zenia Qaisar",
+    "role": "Executive Council",
+    "post": "Under-Secretary-General",
+    "committee": ""
+  },
+  {
+    "name": "Abdul Moiz Amir",
+    "role": "Executive Council",
+    "post": "Treasurer",
+    "committee": ""
+  },
+  {
+    "name": "Ghazia Ghumman",
+    "role": "Executive Council",
+    "post": "Treasurer",
+    "committee": ""
+  },
+  {
+    "name": "Nauman Zaman",
+    "role": "Executive Council",
+    "post": "Co-Treasurer",
+    "committee": ""
+  },
+  {
+    "name": "Muhammad Burhan",
+    "role": "Executive Council",
+    "post": "Co-Treasurer",
+    "committee": ""
+  },
+  {
+    "name": "Ayan Shahbaz",
+    "role": "Executive Council",
+    "post": "",
+    "committee": ""
+  },
+  {
+    "name": "M. Zammar",
+    "role": "Executive Council",
+    "post": "Deputy Director General Internal",
+    "committee": ""
+  },
+  {
+    "name": "Hasaan Syed",
     "role": "Executive Council",
     "post": "Deputy Director General Internal",
     "committee": ""
@@ -15,6 +87,114 @@
     "name": "Mekaal",
     "role": "Executive Council",
     "post": "Director General Internal",
+    "committee": ""
+  },
+  {
+    "name": "Abdullah Rao",
+    "role": "Executive Council",
+    "post": "Director General External",
+    "committee": ""
+  },
+  {
+    "name": "Abdul Rehman Cheema",
+    "role": "Executive Council",
+    "post": "Director General External",
+    "committee": ""
+  },
+  {
+    "name": "M. Bilal Pawar",
+    "role": "Executive Council",
+    "post": "Deputy Director General External",
+    "committee": ""
+  },
+  {
+    "name": "Ahmed Sheikh",
+    "role": "Executive Council",
+    "post": "Chief Security Officer",
+    "committee": ""
+  },
+  {
+    "name": "Eman Malik",
+    "role": "Executive Council",
+    "post": "Chief Security Officer",
+    "committee": ""
+  },
+  {
+    "name": "Faizan Shahid",
+    "role": "Executive Council",
+    "post": "Deputy Chief Security Officer",
+    "committee": ""
+  },
+  {
+    "name": "Noor-ul-Huda",
+    "role": "Executive Council",
+    "post": "Deputy Chief Security Officer",
+    "committee": ""
+  },
+  {
+    "name": "Malik Shahryar",
+    "role": "Executive Council",
+    "post": "Deputy Chief Security Officer",
+    "committee": ""
+  },
+  {
+    "name": "M. Ahmed Naveed",
+    "role": "Executive Council",
+    "post": "Chief Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Ruman Mumtaz",
+    "role": "Executive Council",
+    "post": "Chief Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Ajwa Khatak",
+    "role": "Executive Council",
+    "post": "Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Mehak Adeel",
+    "role": "Executive Council",
+    "post": "Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Shehryar Zameer",
+    "role": "Executive Council",
+    "post": "Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Hareem Shehzad",
+    "role": "Executive Council",
+    "post": "",
+    "committee": ""
+  },
+  {
+    "name": "Abdul Raheem",
+    "role": "Executive Council",
+    "post": "Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Syed Faseh Abbas Shamsi",
+    "role": "Executive Council",
+    "post": "Executive Officer",
+    "committee": ""
+  },
+  {
+    "name": "Asra Zainab",
+    "role": "Executive Council",
+    "post": "",
+    "committee": ""
+  },
+  {
+    "name": "Ahad Ali",
+    "role": "Executive Council",
+    "post": "Executive Officer",
     "committee": ""
   },
   {
@@ -29,6 +209,14 @@
     "rank": "Director",
     "strand": "Media",
     "post": "Director — Media",
+    "committee": ""
+  },
+   {
+    "name": "Allyan Adil",
+    "role": "Directorate Council",
+    "rank": "Director",
+    "strand": "Finance and Registrations",
+    "post": "Director - Finance and Registrations",
     "committee": ""
   },
   {
