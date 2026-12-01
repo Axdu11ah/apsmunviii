@@ -33,12 +33,11 @@
     }
 
     /* Subtle dark ambient backdrop */
-    .ambient-bg {
-      background-color: #05070a;
+  .ambient-bg {
+      background-color: #06070a;
       background-image:
-        radial-gradient(circle at 12% 12%, rgba(139, 0, 0, 0.28) 0%, transparent 48%),
-        radial-gradient(circle at 88% 88%, rgba(22, 101, 52, 0.26) 0%, transparent 50%),
-        radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.12) 0%, transparent 65%);
+        radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+        linear-gradient(180deg, #090b10 0%, #040507 100%);
       background-attachment: fixed;
     }
 
@@ -135,7 +134,43 @@
   </style>
 </head>
 <body class="ambient-bg min-h-screen flex flex-col justify-between p-4 sm:p-6">
+<!-- Crisp Liquid Silk & Gold Ribbons -->
+  <svg class="pointer-events-none fixed inset-0 w-full h-full z-0" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="crimsonSilk" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#5c0a14" stop-opacity="0.85"/>
+        <stop offset="50%" stop-color="#2b0409" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="#06070a" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="emeraldSilk" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0d3b22" stop-opacity="0.85"/>
+        <stop offset="50%" stop-color="#061f12" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="#06070a" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#8a6818" stop-opacity="0.1"/>
+        <stop offset="35%" stop-color="#f5d77f" stop-opacity="0.75"/>
+        <stop offset="65%" stop-color="#d4af37" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#8a6818" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
 
+    <!-- Top-Left Crimson Wave + Gold Edge -->
+    <path d="M-50,-20 L560,-20 C430,130 220,140 -50,310 Z" fill="url(#crimsonSilk)"/>
+    <path d="M560,-20 C430,130 220,140 -50,310" fill="none" stroke="url(#goldTrim)" stroke-width="2.5"/>
+
+    <!-- Top-Right Forest Green Wave + Gold Edge -->
+    <path d="M1490,-20 L880,-20 C1010,130 1220,140 1490,310 Z" fill="url(#emeraldSilk)"/>
+    <path d="M880,-20 C1010,130 1220,140 1490,310" fill="none" stroke="url(#goldTrim)" stroke-width="2.5"/>
+
+    <!-- Bottom-Left Crimson Accent Wave + Gold Edge -->
+    <path d="M-50,920 L480,920 C340,790 160,780 -50,640 Z" fill="url(#crimsonSilk)"/>
+    <path d="M480,920 C340,790 160,780 -50,640" fill="none" stroke="url(#goldTrim)" stroke-width="2"/>
+
+    <!-- Bottom-Right Forest Green Accent Wave + Gold Edge -->
+    <path d="M1490,920 L960,920 C1100,790 1280,780 1490,640 Z" fill="url(#emeraldSilk)"/>
+    <path d="M960,920 C1100,790 1280,780 1490,640" fill="none" stroke="url(#goldTrim)" stroke-width="2"/>
+  </svg>
   <!-- Top corner subtle trigger -->
   <header class="w-full flex items-center justify-center max-w-4xl mx-auto">
   <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-md shadow-lg">
