@@ -275,9 +275,9 @@
         </button>
       </div>
 
-      <!-- Live camera viewport (when supported & permitted) -->
+    <!-- Live camera viewport (when supported & permitted) -->
       <div id="cameraViewportWrap" class="hidden relative rounded-xl overflow-hidden bg-black border border-white/10 aspect-square">
-        <video id="qrVideo" playsinline muted class="w-full h-full object-cover"></video>
+        <div id="qrReaderBox" class="w-full h-full"></div>
         <div class="pointer-events-none absolute inset-8 border-2 border-white/40 rounded-2xl"></div>
       </div>
 
@@ -436,8 +436,7 @@
       <div class="border-t border-white/10 pt-3 space-y-2 max-h-56 overflow-y-auto" id="rosterListContainer"></div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js">
-      </script>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script>
     (function () {
       const STORAGE_KEY = 'minimal_mun_roster_v1';
@@ -836,121 +835,85 @@ function selectPerson(person) {
         return false;
       }
 
-    let qrScanRafId = null;
-const qrCanvas = document.createElement('canvas');
-const qrCtx = qrCanvas.getContext('2d', { willReadFrequently: true });
+ let html5QrScanner = null;
+    let isScanningQr = false;
 
-function renderSampleQrButtons() {
-  if (!sampleQrButtons) return;
-
-  const items = roster
-    .map((person) => ({
-      code: (person.qr && String(person.qr).trim()) || person.name,
-      label: person.qr ? `${person.name} (${person.qr})` : person.name
-    }))
-    .filter((item) => Boolean(item.code))
-    .slice(0, 6);
-
-  if (!items.length) {
-    sampleQrButtons.innerHTML = '<span class="text-xs text-zinc-400">No roster entries available.</span>';
-    return;
-  }
-
-  sampleQrButtons.innerHTML = items
-    .map((item) => {
-      const safeCode = String(item.code).replace(/"/g, '&quot;');
-      return `
-        <button
-          type="button"
-          data-sample-qr="${safeCode}"
-          class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-zinc-200 transition"
-        >
-          ${escapeHtml(item.label)}
-        </button>
-      `;
-    })
-    .join('');
-}
-
-function stopCameraQr() {
-  if (qrScanRafId) {
-    cancelAnimationFrame(qrScanRafId);
-    qrScanRafId = null;
-  }
-  if (cameraStream) {
-    cameraStream.getTracks().forEach((track) => track.stop());
-    cameraStream = null;
-  }
-  if (qrVideo) {
-    qrVideo.srcObject = null;
-  }
-  if (cameraViewportWrap) {
-    cameraViewportWrap.classList.add('hidden');
-  }
-}
-
-function scanQrVideoFrame() {
-  if (!cameraStream || !qrVideo) return;
-
-  if (qrVideo.readyState >= qrVideo.HAVE_CURRENT_DATA && qrVideo.videoWidth > 0 && qrVideo.videoHeight > 0) {
-    qrCanvas.width = qrVideo.videoWidth;
-    qrCanvas.height = qrVideo.videoHeight;
-    qrCtx.drawImage(qrVideo, 0, 0, qrCanvas.width, qrCanvas.height);
-
-    const imageData = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
-    const decoded = window.jsQR
-      ? window.jsQR(imageData.data, qrCanvas.width, qrCanvas.height, { inversionAttempts: 'attemptBoth' })
-      : null;
-
-    if (decoded && decoded.data && decoded.data.trim()) {
-      const matchedValue = decoded.data.trim();
-      stopCameraQr();
-      closeQrModal();
-      handleQrMatch(matchedValue);
-      return;
-    }
-  }
-
-  qrScanRafId = requestAnimationFrame(scanQrVideoFrame);
-}
-
-async function startCameraQr() {
-  stopCameraQr();
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    if (qrStatusText) {
-      qrStatusText.textContent = 'Camera unavailable in this browser. Enter or select a QR code below.';
-    }
-    return;
-  }
-
-  try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false
-    });
-
-    if (!qrVideo) return;
-    qrVideo.setAttribute('playsinline', '');
-    qrVideo.playsInline = true;
-    qrVideo.muted = true;
-    qrVideo.srcObject = cameraStream;
-    await qrVideo.play();
-
-    if (cameraViewportWrap) {
-      cameraViewportWrap.classList.remove('hidden');
-    }
-    if (qrStatusText) {
-      qrStatusText.textContent = 'Point camera at a QR code...';
+    async function stopCameraQr() {
+      isScanningQr = false;
+      if (html5QrScanner) {
+        try {
+          if (html5QrScanner.isScanning) {
+            await html5QrScanner.stop();
+          }
+          await html5QrScanner.clear();
+        } catch (_) {}
+        html5QrScanner = null;
+      }
+      if (cameraViewportWrap) {
+        cameraViewportWrap.classList.add('hidden');
+      }
     }
 
-    qrScanRafId = requestAnimationFrame(scanQrVideoFrame);
-  } catch (err) {
-    if (qrStatusText) {
-      qrStatusText.textContent = 'Camera not permitted or unavailable. Enter or select a QR code below.';
+    async function startCameraQr() {
+      await stopCameraQr();
+
+      if (typeof Html5Qrcode === 'undefined') {
+        if (qrStatusText) {
+          qrStatusText.textContent = 'html5-qrcode failed to load. Enter or select a QR code below.';
+        }
+        return;
+      }
+
+      if (cameraViewportWrap) {
+        cameraViewportWrap.classList.remove('hidden');
+      }
+      if (qrStatusText) {
+        qrStatusText.textContent = 'Starting camera...';
+      }
+
+      try {
+        html5QrScanner = new Html5Qrcode('qrReaderBox', {
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          verbose: false
+        });
+
+        await html5QrScanner.start(
+          { facingMode: { ideal: 'environment' } },
+          { fps: 15 },
+          async (decodedText) => {
+            if (!isScanningQr) return;
+            isScanningQr = false;
+
+            const value = String(decodedText || '').trim();
+            await stopCameraQr();
+            closeQrModal();
+
+            if (!matchByQr(value)) {
+              searchNameInput.value = value;
+              renderDropdown();
+              resultArea.innerHTML = `
+                <div class="w-full rounded-2xl px-5 py-4 bg-zinc-900/90 border border-amber-400/40 text-xs text-amber-200">
+                  Scanned: <span class="font-mono text-white">${escapeHtml(value)}</span> (no match in roster.json)
+                </div>
+              `;
+            }
+          },
+          () => {}
+        );
+
+        isScanningQr = true;
+        if (qrStatusText) {
+          qrStatusText.textContent = 'Point camera at a QR code...';
+        }
+      } catch (err) {
+        if (cameraViewportWrap) {
+          cameraViewportWrap.classList.add('hidden');
+        }
+        if (qrStatusText) {
+          qrStatusText.textContent = `Camera error: ${err?.message || err}`;
+        }
+      }
     }
-  }
-}
       function openQrModal() {
         manualQrInput.value = '';
         renderSampleQrButtons();
@@ -958,11 +921,10 @@ async function startCameraQr() {
         startCameraQr();
       }
 
-      function closeQrModal() {
-        stopCameraQr();
+  async function closeQrModal() {
+        await stopCameraQr();
         qrModal.classList.add('hidden');
       }
-
       openQrBtn.addEventListener('click', openQrModal);
       closeQrModalBtn.addEventListener('click', closeQrModal);
       qrModal.addEventListener('click', (e) => {
