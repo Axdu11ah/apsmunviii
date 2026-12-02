@@ -854,12 +854,12 @@ function selectPerson(person) {
       }
     }
 
-    async function startCameraQr() {
+async function startCameraQr() {
       await stopCameraQr();
 
       if (typeof Html5Qrcode === 'undefined') {
         if (qrStatusText) {
-          qrStatusText.textContent = 'html5-qrcode failed to load. Enter or select a QR code below.';
+          qrStatusText.textContent = 'html5-qrcode failed to load. Check internet/CDN or enter QR below.';
         }
         return;
       }
@@ -868,8 +868,29 @@ function selectPerson(person) {
         cameraViewportWrap.classList.remove('hidden');
       }
       if (qrStatusText) {
-        qrStatusText.textContent = 'Starting camera...';
+        qrStatusText.textContent = 'Requesting camera...';
       }
+
+      const scanConfig = { fps: 15 };
+      const onSuccess = async (decodedText) => {
+        if (!isScanningQr) return;
+        isScanningQr = false;
+
+        const value = String(decodedText || '').trim();
+        await stopCameraQr();
+        await closeQrModal();
+
+        if (!matchByQr(value)) {
+          searchNameInput.value = value;
+          renderDropdown();
+          resultArea.innerHTML = `
+            <div class="w-full rounded-2xl px-5 py-4 bg-zinc-900/90 border border-amber-400/40 text-xs text-amber-200">
+              Scanned: <span class="font-mono text-white">${escapeHtml(value)}</span> (no match in roster.json)
+            </div>
+          `;
+        }
+      };
+      const onError = () => {};
 
       try {
         html5QrScanner = new Html5Qrcode('qrReaderBox', {
@@ -877,44 +898,35 @@ function selectPerson(person) {
           verbose: false
         });
 
-        await html5QrScanner.start(
-          { facingMode: { ideal: 'environment' } },
-          { fps: 15 },
-          async (decodedText) => {
-            if (!isScanningQr) return;
-            isScanningQr = false;
-
-            const value = String(decodedText || '').trim();
-            await stopCameraQr();
-            closeQrModal();
-
-            if (!matchByQr(value)) {
-              searchNameInput.value = value;
-              renderDropdown();
-              resultArea.innerHTML = `
-                <div class="w-full rounded-2xl px-5 py-4 bg-zinc-900/90 border border-amber-400/40 text-xs text-amber-200">
-                  Scanned: <span class="font-mono text-white">${escapeHtml(value)}</span> (no match in roster.json)
-                </div>
-              `;
+        try {
+          await html5QrScanner.start({ facingMode: 'environment' }, scanConfig, onSuccess, onError);
+        } catch (_) {
+          try {
+            await html5QrScanner.start({ facingMode: 'user' }, scanConfig, onSuccess, onError);
+          } catch (_) {
+            const cameras = await Html5Qrcode.getCameras();
+            if (!cameras || cameras.length === 0) {
+              throw new Error('No camera found on this device.');
             }
-          },
-          () => {}
-        );
+            await html5QrScanner.start(cameras[0].id, scanConfig, onSuccess, onError);
+          }
+        }
 
         isScanningQr = true;
         if (qrStatusText) {
           qrStatusText.textContent = 'Point camera at a QR code...';
         }
       } catch (err) {
+        console.error('QR camera error:', err);
         if (cameraViewportWrap) {
           cameraViewportWrap.classList.add('hidden');
         }
         if (qrStatusText) {
-          qrStatusText.textContent = `Camera error: ${err?.message || err}`;
+          const msg = err?.message || String(err);
+          qrStatusText.textContent = `Camera error: ${msg}`;
         }
       }
-    }
-function renderSampleQrButtons() {
+    }function renderSampleQrButtons() {
         if (!sampleQrButtons) return;
 
         const items = roster
