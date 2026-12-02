@@ -914,6 +914,38 @@ function selectPerson(person) {
         }
       }
     }
+function renderSampleQrButtons() {
+        if (!sampleQrButtons) return;
+
+        const items = roster
+          .map((person) => ({
+            code: (person.qr && String(person.qr).trim()) || person.name,
+            label: person.qr ? `${person.name} (${person.qr})` : person.name
+          }))
+          .filter((item) => Boolean(item.code))
+          .slice(0, 6);
+
+        if (!items.length) {
+          sampleQrButtons.innerHTML = '<span class="text-xs text-zinc-400">No roster entries available.</span>';
+          return;
+        }
+
+        sampleQrButtons.innerHTML = items
+          .map((item) => {
+            const safeCode = String(item.code).replace(/"/g, '&quot;');
+            return `
+              <button
+                type="button"
+                data-sample-qr="${safeCode}"
+                class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-zinc-200 transition"
+              >
+                ${escapeHtml(item.label)}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
       function openQrModal() {
         manualQrInput.value = '';
         renderSampleQrButtons();
